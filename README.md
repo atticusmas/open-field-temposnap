@@ -1,0 +1,195 @@
+# tempo snap
+
+Sets the OP-1 Field's tape tempo from what is recorded on it. Record a breakbeat whose tempo you do not know, or play a guitar freely; tempo snap listens to it, finds its tempo and sets the tempo to match. The metronome then clicks on what was recorded. It never changes the tape's speed or its sound.
+
+tempo snap (the pack's file is `temposnap.pack`) is a pack for [open-field](https://github.com/LaP0573/open-field), on an OP-1 Field running **OS 1.7.3** (the original release, `1.7.3+0`).
+
+| | |
+| --- | --- |
+| ![LISTENING, over TE's red progress line](shots/temposnap-listening.png) | ![SNAP TO 97.4? STEADY](shots/temposnap-popup.png) |
+| ![the knob turned: SNAP TO 146.1? THREE HALVES](shots/temposnap-other-reading.png) | ![TE's tempo screen after the snap: SONG BPM 97.4, BEAT MATCH](shots/temposnap-set.png) |
+
+The pictures are the unit's screen with tempo snap on it, taken in an emulator that runs the unit's own firmware (OS 1.7.3), with a breakbeat at 97.4 BPM recorded from the line input.
+
+## How to use it
+
+1. Record something, or have a take on the tape. Stop the tape.
+2. Press the metronome key: TE's tempo screen.
+3. **Click the blue knob** (the tempo's own knob). A popup says LISTENING, with TE's red progress line. A take of 20 seconds takes about two and a half seconds.
+4. The popup shows what it found: `SNAP TO 97.4?` and under it `STEADY` or `LOOSE` (how sure it is), or with a loop `4 BARS`.
+5. **Turn the blue knob** for the other readings: HALF, TWO THIRDS, THREE HALVES, DOUBLE; with a loop, one bar more or fewer for each detent.
+6. **Click the blue knob again** to set it. Any other key leaves everything as it was.
+
+**Shift + a click of the blue knob** on the tempo screen asks `BACK TO 130.0?`. A click gives back the tempo, the sync mode and bar 1 from before the last snap.
+
+### What it listens to
+
+- **The loop is on:** the loop, on the selected track. If that track has no take in the loop, the first of tracks 1 to 4 that has one.
+- **No loop:** the take under the tape head on the selected track, or the nearest take on that track.
+- At most 95 seconds, from the start of the loop or the take.
+- Tracks 1 to 4. With `8 tracks` installed, a selected track 5 to 8 is refused (TRACKS 1 TO 4) unless a loop is on.
+
+### What it sets
+
+- **The tempo**, through TE's own setter, rounded as TE rounds it.
+- **The sync mode**, from FREE to BEAT MATCH, through TE's own setter. MIDI SYNC and PO SYNC stay as they are.
+- **Bar 1 of the metronome:** the loop's start, or with no loop the first beat it heard. The clicks then fall on the recorded beats, and the accent on the first of them.
+- **It never changes the tape's speed or the tape's sound.** It writes nothing to the tape's audio.
+
+With a loop, the tempo is the one at which a whole number of bars fills the loop exactly. The pack hears which number of bars fits the playing, and the knob steps through the others. A bar is a bar of the tape's meter when meter is installed (3/4, 7/8 ...), else 4/4.
+
+### What it says when it sets nothing
+
+| Words | Why |
+| --- | --- |
+| STOP THE TAPE | The tape plays or records. It listens only to a stopped tape |
+| NO SOUND HERE | No take on the track, or the take is silence |
+| NO BEAT FOUND | Sound, but no steady pulse in it: noise, a hum, one held chord, a solo with no pulse |
+| SHORT LOOP | No whole number of bars between 40 and 220 BPM fills the loop |
+| TRACKS 1 TO 4 | Track 5 to 8 is selected and no loop is on |
+| TAPE IS BUSY | The tape was being written or edited for four seconds |
+| TAPE CHANGED | The tape was switched or edited while it listened |
+| NO SNAP YET | Shift + click, and this tape has no snap to go back from |
+| DISK MODE ON, NO TAPE, NO MEMORY, TAPE NOT READ | As they say |
+
+## How it reads a tempo
+
+`temposnap/snap_core.h` is the author's own code. The ideas are the published ones (Ellis 2007, Scheirer 1998, Davies and Plumbley 2007); no line of aubio or BTrack (GPL-3), librosa or madmom is in it.
+
+1. The tape's frames go through two one-pole filters into three bands. Each band's size is summed over 256 frames (5.8 ms) and its log taken.
+2. The onset strength is how much each band's log rises over 11.6 ms, summed. A rise under 1.5 dB counts as none, so a held note's own wavering is no onset.
+3. Its autocorrelation, 16384 hops at most. For a loop it is taken round the loop, since the sound repeats.
+4. Each tempo from 40 to 220 BPM gets a score: the autocorrelation at one, two, three and four beats and at half a beat, times a broad preference for tempos near 125. The best wins, then it is made finer on up to 16 beats.
+5. With a loop, the same score for each whole number of bars.
+6. Where the beats fall: the onsets, each weighted by how loud it is (low and middle sounds twice), summed by their place in the beat.
+
+**It reads a beat between about 80 and 165 BPM.** Slower playing comes out doubled and faster halved. That is the same choice a person makes when counting, and one detent of the knob gives the other reading. **If the tempo is already set within 4 % of one of the readings, that reading wins:** tap or dial the tempo roughly first, and the snap makes it exact.
+
+It needs at least eight onsets and a clear pulse. Otherwise it sets nothing. With a loop and no pulse heard, it still offers the number of bars nearest the tempo the tape has now, and says GUESS.
+
+### How well, on a computer
+
+The same text compiled for a computer, fed the tape's own 32-bit frames 4,096 at a time. GuitarSet's takes were played to a click, so the tempo in a take's name is the truth.
+
+| Sound | Files | Within 1 BPM | An octave off (one or two detents away) | Wrong | No tempo |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Breakbeats made here (six patterns, 70 to 174 BPM, swing, a human's timing), as a loop | 84 | 65 (77 %) | 19 | 0 | 0 |
+| The same as takes, with silence before and after | 84 | 64 (76 %) | 20 | 0 | 0 |
+| The same takes, the tempo set within 3 % first | 84 | 84 (100 %) | 0 | 0 | 0 |
+| Drum loops with the tempo in their name (Logic's Alchemy library), as a loop | 41 | 31 (76 %) | 10 | 0 | 0 |
+| The same as takes | 41 | 28 (68 %) | 12 | 1 | 0 |
+| The same, played 12 % faster and 11 % slower | 82 | 54 (66 %) | 26 | 2 | 0 |
+| GuitarSet, comping (180 takes, 360 with the solos) | 180 | 125 (69 %) | 45 | 0 | 10 |
+| GuitarSet comping, the tempo set within 3 % first | 90 | 80 (89 %) | 2 | 0 | 8 |
+| GuitarSet, single-note solos | 180 | 97 (54 %) | 17 | 3 | 63 |
+| GuitarSet, played 12 % faster and 16 % slower | 144 | 65 (45 %) | 39 | 1 | 39 |
+| Silence, tape hiss, white and pink noise, a hum, a sweep, one held chord, one strum | 20 | - | - | 0 | 20 (all) |
+
+- "An octave off" is half, double, two thirds, one and a half, four thirds: all but four thirds are on the knob.
+- The hits are 0.00 to 0.19 BPM from the truth in the mean.
+- The three "wrong" solos are 1.1 to 1.4 BPM off.
+- Bar 1, on the 64 made takes read within 1 BPM: all 64 on the first beat played; 62 within 7 ms of it, 2 half a beat off (a pattern with half its kicks off the beat).
+
+The pack's own build gives the computer's answers: three takes recorded in the emulator were read back from its disk and run through the computer's build. Tempo, sureness, hops and bar 1 were the same numbers. In a Blackfin simulator the detector's answers on eight made drums are the computer's too; `temposnap/tests/run_tests.sh` runs those eight on a computer.
+
+## What follows bar 1, and what does not
+
+| What | Follows the snap |
+| --- | --- |
+| The metronome's clicks and its accent | Yes: the two places |
+| The tempo, PLAY BPM, the tape's grid step, MIDI clock, sequencers, LFOs | The tempo: yes. Their phase is as stock |
+| TE's tape screen grid, the bar steps and snaps, lift and drop snap | The tempo, but they count bars from the tape's start, as stock. They can stand up to a bar off the clicks |
+| Other packs' bar lines (`lanes`, `markers`) | The same: from the tape's start. They would follow if they read `op1f_temposnap_origin` |
+| An x/8 meter of `meter`'s | **Bar 1 is not moved.** meter clicks its eighth notes from the tape's own position, so a moved bar 1 would misplace them. The tempo is set; the log says so |
+
+`op1f_temposnap_origin` is offered to any pack: the shift in frames. Bar 1 falls wherever the tape's position plus the shift is a whole number of bars.
+
+## What is kept with the tape
+
+One member of the tape's own file, `tempo_snap`: the exact tempo, bar 1's place, and the tempo, the sync mode and bar 1 from before. TE's own file keeps a tenth of a BPM; over a 60 second loop a tenth is up to 75 ms. When a tape comes back and its tempo is the kept one rounded to a tenth, the pack sets the exact one again. If you changed the tempo since, it leaves the tempo alone and keeps bar 1.
+
+That one call into the firmware runs in a start's path, so it counts its tries in `user/pf/temposnap/start.bin`. After two starts that did not get through it, the pack leaves it alone and says so in the log. A new snap clears the count.
+
+## Risks and the way out
+
+- **Two places of the firmware, both on the audio thread**, both in the metronome: each replaces one load of the tape's position with the same load plus a shift (`temposnap/snap_places.s`, six instructions, no loop, no call). With no snap the shift is 0 and both give exactly the firmware's value. A mistake there would misplace or silence the click, not the tape's sound.
+- They share no place with `meter`'s, nor with any other pack's profile the author could find. The loader holds each to a checksum for OS 1.7.3, and leaves the pack out on any other firmware.
+- **The setters** are TE's own (`0x8fc9eb40`, `0x8fc9f114`, `0x8fc9f07c`, `0x8c0c5028`, `0x8c0b6900`), called on the firmware's key thread from the knob's click, as TE's tempo screen calls them for its own knobs. TE's setter refuses a tempo outside 40 to 220; the pack never offers one.
+- **Reading the tape**: TE's partition read, 16 KiB a call, four calls a frame, from the frame function, as other packs read the tape to draw it. Each call only while the disk's lock is free, TE's edit queue idle, the tape stopped and nothing waiting to be written. Nothing is ever written to the tape.
+- If the unit misbehaves, **hold help while switching on** (no pack loads), then take `temposnap.pack` off.
+
+## Install
+
+You need open-field on the unit, on OS 1.7.3, with a base that keeps a pack's values with the tape (level 7). tempo snap was tried with base 50, on a unit and in the emulator, and with base 51 in the emulator.
+
+- **The install page** (once tempo snap is listed): open [the install page](https://lap0573.github.io/open-field/), tick **temposnap**, and apply.
+- **By hand:** download `temposnap.pack`, put the unit in disk mode, copy the file into the folder `packs`, leave disk mode and restart.
+
+To take it off, untick it on the install page, or delete `packs/temposnap.pack` in disk mode. The tempo stays what it was set to; the metronome's bar 1 goes back to the tape's start.
+
+tempo snap writes a line to the unit's log at each start, one for each listening (`temposnap: heard ...` or `nothing set: ...`) and one for each snap set or given back.
+
+If a pack ever acts up, hold the help key while you switch on: the unit starts without any packs, that one time.
+
+## What was tested
+
+- **On a unit:** the author's own OP-1 Field, with base 50 and about 30 other packs, since 2026-12-01. It loaded with every pack, with no fault in the log; the popup, the listening and a refusal (`NO BEAT FOUND` on a take with no steady pulse) were seen there, and the author used it. That is everyday use, not a measured test: the measured tests ran in the emulator.
+- **In an emulator** of the unit (the author's [op1emu](https://github.com/atticusmas/op1emu), running the unit's own firmware), with `temposnap.pack` itself and the author's packs:
+  - **A breakbeat at 97.4 BPM**, no loop: `SNAP TO 97.4? STEADY`; the knob's readings 48.7, 64.9, 97.4, 146.1, 194.8; set; SONG BPM 97.4, BEAT MATCH.
+  - **A low drum at 112.3 BPM**: set to 112.3; the tape played with the metronome: **24 of 24 clicks within 5 ms of a drum hit** in the unit's output.
+  - **A loop of four bars** of it, the tape's tempo at 130: `SNAP TO 112.3? 4 BARS`; 5 BARS 140.4, 3 BARS 84.2; set; two passes of the loop with the metronome: 32 of 32 clicks within 2 ms of a hit, across the wrap.
+  - **From FREE**: the snap sets BEAT MATCH with the tempo; the way back gives FREE again.
+  - **With `lanes` and `markers`** beside it: the same, 24 of 24 clicks within 7 ms.
+  - **With `meter`**: twelve beats in 3/4 read `4 BARS` at 112.3; fourteen beats in 7/8 read `4 BARS` at 112.3 with bar 1 left at the tape's start.
+  - **Guitar** (GuitarSet, from the line input): a funk comp at 108 read 108.0 STEADY; a fingerstyle comp at 88 read 88.0 LOOSE; a single-note jazz solo read NO BEAT FOUND.
+  - **A restart**: the tape's snap found, the exact tempo put back (try 1), bar 1 kept. Then shift + click: `BACK TO 130.0?`, and 130.
+  - **Stock** (the base alone): the blue knob's click and press on the tempo screen, with and without shift, change no pixel and neither the tempo nor the mode.
+  - a 35-minute soak with the author's 34 packs at the unit's timing, in three parts with a restart between each (the snap and bar 1 found again with the tape at each start): every gesture, mixed with takes, loops set and switched, the tape played and wound, tracks, lift and drop, TE's tempo and sync knobs and `meter`'s meters. 17 tempos heard, 6 set, 4 given back; no fault and no warning of the pack's. the same input without the pack had about as many late audio blocks (12 against 15), at the same moments while the two runs went alike: they are the set's own;
+  - an empty tape, a loop over silence, an 81-second loop, a very short loop and the tape running, each answered as the table above says; and a breakbeat heard and set on base 51;
+  - Earlier, with the same file: two idle soaks of 75 minutes at the unit's timing, stopped and playing a loop with the metronome: the heap and the frame's cost flat, no late audio block, the clicks still within 1 ms of the drum after 75 minutes.
+- **On a computer:** the detector, as the table above says; `temposnap/tests/run_tests.sh` runs its arithmetic checks and eight made drums.
+
+[QA.md](QA.md) has the details.
+
+## Known limits
+
+- TE's grid, the bar steps and the snaps do not follow bar 1: they count bars from the tape's start, as stock. They can stand up to a bar off the clicks.
+- An x/8 meter of `meter`'s keeps bar 1 at the tape's start.
+- Tracks 5 to 8 of `8 tracks` are not listened to.
+- It hears one tempo for the whole stretch. A take that speeds up or slows down gets its average.
+- TE's undo (tape + `<<`) does not undo a snap; shift + click does.
+- tempo snap changes two places of the firmware. Another pack that changes one of the same places cannot load beside it: the loader leaves one of them out. No listed pack is known to clash.
+
+## Size
+
+| | |
+| --- | --- |
+| `temposnap.pack` | 33,065 bytes, version 1 |
+| SHA-256 | `3e3d4df772e68f158a651a07eab42a4f8a5bda06872b5620fa174f87dcec441c` |
+| Pack room on the unit | 32,464 bytes (body 25,320 + lists 7,144) |
+| Working memory | 186,368 bytes, asked of the base at the start |
+| Places of the firmware changed | 2 |
+
+The pack carries no table of samples and no picture of the device: the popup is put together on the unit from its own `delete_popup.svg`, `tempo.svg` and `tapebrowser.svg` (2,109 bytes made from 505 bytes of instructions; `tools/temposnap_picture.py` makes them).
+
+## For pack authors
+
+`op1f_temposnap_origin` is offered to any pack: the metronome's shift, in frames. Bar 1 falls wherever the tape's position plus the shift is a whole number of bars. A pack that draws bar lines can read it to follow a snap.
+
+## Building
+
+[BUILDING.md](BUILDING.md) says how. In short, with open-field cloned beside this repository:
+
+```bash
+python -I build.py --open-field ../open-field
+```
+
+## Credit
+
+open-field, its base, its loader and its build tools are Faust's ([LaP0573/open-field](https://github.com/LaP0573/open-field), MIT). `build.py` is adapted from the build of Faust's [open-field-packs](https://github.com/LaP0573/open-field-packs) (MIT). The detector follows published ideas (Ellis 2007, Scheirer 1998, Davies and Plumbley 2007); its code is the author's own. The guitar takes used to measure it are GuitarSet's (CC BY 4.0); none is in this repository.
+
+## License
+
+MIT: see [LICENSE](LICENSE).
+
+Not affiliated with Teenage Engineering. "OP-1" and "OP-1 Field" are Teenage Engineering's names, used here only to say which instrument tempo snap runs on. No Teenage Engineering firmware, firmware bytes or unit files are in this repository or in `temposnap.pack`. The popup is made on the unit from its own pictures by picture instructions: the pack carries no picture or letter of TE's. The screenshots in `shots/` are pictures of the unit's screen with tempo snap on it.

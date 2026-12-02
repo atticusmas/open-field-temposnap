@@ -1,0 +1,53 @@
+{
+ "schema": 2,
+ "id": "op1f-1.7.3-temposnap",
+ "device": "OP-1 Field",
+ "firmware_version": "1.7.3+0",
+ "cpu": "bf703",
+ "about": [
+  "The two places where the pack `temposnap` (version 1) changes OS 1.7.3+0 of the OP-1 Field. No byte of the firmware is in this file.",
+  "Both are in the metronome's code on the audio thread, each one whole instruction of eight bytes: a load of the tape's position. Ours loads the same word and adds the pack's shift, so that the metronome counts its beats from the place the pack found (bar 1 at the loop's start, or at the first strong beat). With no snap the shift is 0 and both answer what the firmware's own instruction does. Sums from open-field's tools/place_sum.py on the author's own copy of OS 1.7.3+0 (stock_sha256 below)."
+ ],
+ "stock_sha256": "d134eb1ac7ad88e8370d988329cd5d7419f016005b1d269034f9cf7166fad0ec",
+ "stock_bytes": 2079016,
+ "module_base": "0x8d2e4234",
+ "reserved_bytes": 2097152,
+ "patches": [
+  {
+   "address": "0x8f00ef6a",
+   "length": 8,
+   "sum": "0x5075df6d",
+   "group": "temposnap",
+   "name": "P1: in the metronome's beat function (the audio thread), which answers the number of the quarter note the tape has just reached: the load of the tape's position (frames x 64) into R1. The function has made its frame; R2 and CC are written right behind the place, and P0 is free since the call before it."
+  },
+  {
+   "address": "0x8f00f070",
+   "length": 8,
+   "sum": "0x496eee2c",
+   "group": "temposnap",
+   "name": "P2: in the metronome's function that sets its phase from the tape's position when the tape starts (the audio thread): the load of the tape's position (frames x 64) into R0. The function has made its frame; R1 and P0 are free (a call follows behind the place)."
+  }
+ ],
+ "image": [],
+ "tables": [
+  {
+   "file": "temposnap/temposnap_table.s",
+   "part": "temposnap",
+   "symbol": "op1f_boot_table",
+   "entries": [
+    {
+     "address": "0x8f00ef6a",
+     "form": "call",
+     "target": "op1f_temposnap_pos1",
+     "does": "R1 = the tape's position plus the pack's shift (frames x 64). Changes R2 and P0. With no snap the shift is 0: the firmware's own value."
+    },
+    {
+     "address": "0x8f00f070",
+     "form": "call",
+     "target": "op1f_temposnap_pos2",
+     "does": "R0 = the tape's position plus the pack's shift (frames x 64). Changes R1 and P0. With no snap the shift is 0: the firmware's own value."
+    }
+   ]
+  }
+ ]
+}

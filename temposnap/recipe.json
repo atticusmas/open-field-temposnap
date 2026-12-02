@@ -1,0 +1,70 @@
+{
+  "about": "tempo snap: sets the tape's tempo from what is recorded on it. On TE's tempo screen, with the tape stopped, a click of the blue knob listens to the loop (or, with no loop, to the take under the tape head on the selected track), finds its tempo and shows it in a popup in TE's look (snap to 97.4 bpm?); the blue knob steps to half, double or another number of bars, a second click sets it. With a loop the tempo is the one at which a whole number of bars fills the loop exactly. It sets the tempo and, from FREE, BEAT MATCH, through TE's own functions; the tape's speed and its sound are never touched. Bar 1 of the metronome moves to the loop's start, or to the first strong beat heard (two places of the firmware, profile.json). Shift and a click of the blue knob there gives back the tempo from before. The exact tempo, bar 1 and the tempo from before are kept with the tape (level 7). Needs the base.",
+  "name": "temposnap",
+  "version": 1,
+  "interface": 1,
+  "build": "temposnap",
+  "sources": [
+    "temposnap/snap_places.s",
+    "temposnap/temposnap.cpp",
+    "temposnap/temposnap_table.s",
+    "temposnap/temposnap_card.s",
+    "temposnap/temposnap_pictures.s"
+  ],
+  "works_with": [
+    {
+      "name": "meter",
+      "interface": 1,
+      "needed": false
+    }
+  ],
+  "serves": [],
+  "exports": [
+    "op1f_temposnap_origin"
+  ],
+  "pictures": [
+    {
+      "name": "temposnap-page.svg",
+      "file": "temposnap/temposnap-page.svg.make"
+    }
+  ],
+  "card": {
+    "level": 7,
+    "frame": "temposnap_frame",
+    "pick": null,
+    "pictures": true,
+    "input": "temposnap_input",
+    "folders": [
+      {
+        "name": "temposnap",
+        "place": "temposnap",
+        "shown": false
+      }
+    ],
+    "asks": [
+      {
+        "kind": "memory",
+        "name": "temposnap",
+        "bytes": 186368,
+        "align": 512
+      },
+      {
+        "kind": "keeps",
+        "name": "temposnap",
+        "changed": "temposnap_changed",
+        "keys": [
+          {
+            "name": "tempo_snap",
+            "files": [
+              "tape"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}
