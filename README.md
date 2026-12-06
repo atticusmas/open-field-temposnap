@@ -1,5 +1,7 @@
 # tempo snap
 
+[![Ko-fi: tips welcome](https://img.shields.io/badge/Ko--fi-tips%20welcome-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/antinomicus)
+
 Sets the OP-1 Field's tape tempo from what is recorded on it. Record a breakbeat whose tempo you do not know, or play a guitar freely; tempo snap listens to it, finds its tempo and sets the tempo to match. The metronome then clicks on what was recorded. It never changes the tape's speed or its sound.
 
 tempo snap (the pack's file is `temposnap.pack`) is a pack for [open-field](https://github.com/LaP0573/open-field), on an OP-1 Field running **OS 1.7.3** (the original release, `1.7.3+0`).
