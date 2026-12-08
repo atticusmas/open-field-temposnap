@@ -2,8 +2,8 @@
  "about": "The size and SHA-256 temposnap.pack must have. build.py holds each build to them; build.py --update writes them anew.",
  "files": {
   "temposnap.pack": {
-   "bytes": 33065,
-   "sha256": "3e3d4df772e68f158a651a07eab42a4f8a5bda06872b5620fa174f87dcec441c"
+   "bytes": 65833,
+   "sha256": "2874e93d7225fef21ef764703ca9d92f03825dca7c5253209f4f36c240050e23"
   }
  }
 }

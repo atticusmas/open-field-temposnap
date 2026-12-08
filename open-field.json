@@ -1,7 +1,7 @@
 {
  "about": "What of open-field temposnap is built with, and nothing else of it: its tools, its linker scripts and the base's card header, at this commit of open-field's main. build.py takes them from a checkout's history. temposnap's own profile of OS 1.7.3 is temposnap/profile.json.",
  "repository": "https://github.com/LaP0573/open-field",
- "commit": "0a202aac2d72c55020e55896beda54d669dd63bd",
+ "commit": "78f9bd2dc6553b1faaefed79a88e6c3d2bca93cc",
  "headers": [
   "module/build_r6e_card.h"
  ]

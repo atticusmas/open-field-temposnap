@@ -2,7 +2,7 @@
 
 [![Ko-fi: tips welcome](https://img.shields.io/badge/Ko--fi-tips%20welcome-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/antinomicus)
 
-Sets the OP-1 Field's tape tempo from what is recorded on it. Record a breakbeat whose tempo you do not know, or play a guitar freely; tempo snap listens to it, finds its tempo and sets the tempo to match. The metronome then clicks on what was recorded. It never changes the tape's speed or its sound.
+Sets the OP-1 Field's tape tempo from what is recorded on it. Record a breakbeat whose tempo you do not know, or play a guitar freely; tempo snap listens to it, finds its tempo and sets the tempo to match. Then, with one more click, it moves the recording by less than a bar so that its first beat lands on a bar line of TE's own grid: the metronome, TE's bar lines and snaps, MIDI song position and other packs' grids all agree with what you played. It never changes the tape's speed, its pitch or its sound.
 
 tempo snap (the pack's file is `temposnap.pack`) is a pack for [open-field](https://github.com/LaP0573/open-field), on an OP-1 Field running **OS 1.7.3** (the original release, `1.7.3+0`).
 
@@ -10,8 +10,10 @@ tempo snap (the pack's file is `temposnap.pack`) is a pack for [open-field](http
 | --- | --- |
 | ![LISTENING, over TE's red progress line](shots/temposnap-listening.png) | ![SNAP TO 97.4? STEADY](shots/temposnap-popup.png) |
 | ![the knob turned: SNAP TO 146.1? THREE HALVES](shots/temposnap-other-reading.png) | ![TE's tempo screen after the snap: SONG BPM 97.4, BEAT MATCH](shots/temposnap-set.png) |
+| ![REWRITE TAPE? 869 MS LATER](shots/temposnap-rewrite.png) | ![MOVING TAPE, over TE's red progress line](shots/temposnap-moving.png) |
+| ![TAPE MOVED 869 MS LATER](shots/temposnap-moved.png) | |
 
-The pictures are the unit's screen with tempo snap on it, taken in an emulator that runs the unit's own firmware (OS 1.7.3), with a breakbeat at 97.4 BPM recorded from the line input.
+The pictures are the unit's screen with tempo snap on it, taken in an emulator that runs the unit's own firmware (OS 1.7.3): the first four with a breakbeat at 97.4 BPM recorded from the line input, the last three with a drum at 112.3 BPM.
 
 ## How to use it
 
@@ -21,6 +23,7 @@ The pictures are the unit's screen with tempo snap on it, taken in an emulator t
 4. The popup shows what it found: `SNAP TO 97.4?` and under it `STEADY` or `LOOSE` (how sure it is), or with a loop `4 BARS`.
 5. **Turn the blue knob** for the other readings: HALF, TWO THIRDS, THREE HALVES, DOUBLE; with a loop, one bar more or fewer for each detent.
 6. **Click the blue knob again** to set it. Any other key leaves everything as it was.
+7. If the first beat it heard is not on a bar line of TE's grid at the new tempo, the popup asks **`REWRITE TAPE?`** with the move under it (`869 MS LATER`, or `EARLIER`). **Click** to move the recording onto the grid (below). Any other key, or no answer, leaves the tape as it was; bar 1 is then the metronome's alone, as in version 1.
 
 **Shift + a click of the blue knob** on the tempo screen asks `BACK TO 130.0?`. A click gives back the tempo, the sync mode and bar 1 from before the last snap.
 
@@ -35,10 +38,22 @@ The pictures are the unit's screen with tempo snap on it, taken in an emulator t
 
 - **The tempo**, through TE's own setter, rounded as TE rounds it.
 - **The sync mode**, from FREE to BEAT MATCH, through TE's own setter. MIDI SYNC and PO SYNC stay as they are.
-- **Bar 1 of the metronome:** the loop's start, or with no loop the first beat it heard. The clicks then fall on the recorded beats, and the accent on the first of them.
-- **It never changes the tape's speed or the tape's sound.** It writes nothing to the tape's audio.
+- **Bar 1:** the loop's start, or with no loop the first beat it heard. The clicks then fall on the recorded beats, and the accent on the first of them. With `REWRITE TAPE`, by moving the recording onto TE's grid; without it, by shifting the metronome alone.
+- **It never changes the tape's speed or the tape's sound.** `REWRITE TAPE` copies the audio sample for sample to a new place on the tape; nothing is resampled, nothing is cut.
 
 With a loop, the tempo is the one at which a whole number of bars fills the loop exactly. The pack hears which number of bars fits the playing, and the knob steps through the others. A bar is a bar of the tape's meter when meter is installed (3/4, 7/8 ...), else 4/4.
+
+## REWRITE TAPE: the recording moved onto TE's grid
+
+TE counts bars from the tape's start: its bar lines, the bar steps, its snaps, MIDI song position, and the grids of other packs (`markers`, `lanes`). After a snap, the first beat of your take usually falls somewhere between two of those lines. `REWRITE TAPE` moves the whole recording by less than a bar so that it lands on one. Then everything counts bars from the same place, and the metronome needs no shift.
+
+- **What moves:** every track (1 to 4, and 5 to 8 with `8 tracks`), every clip, and the loop's points. The audio is copied sample for sample into free space on the tape.
+- **Which way:** later or earlier, whichever is shorter and keeps every clip, and a loop that is on, inside the tape. If neither fits, it says `CAN'T MOVE / NO ROOM`; nothing is cut, and bar 1 stays the metronome's.
+- **While it moves:** `MOVING TAPE` with TE's red progress line. Any key cancels it, and the tape is as it was.
+- **How long:** a short take moves in a second or two. A full tape is the most: a six-minute tape with all four tracks recorded takes about 2.3 minutes.
+- **Undo:** TE's own. Hold the tape key and press `<<`: the move is one undo step, and bar 1 goes back with it. Redo (tape + `>>`) moves it again.
+- **A power cut or a restart while it moves:** the move is written to the tape only at its end, in one step, after a journal (`user/pf/temposnap/journal.bin`). At the next start an unfinished move is either finished or left as it never began; the tape is never half moved.
+- **Refused:** the tape playing, disk mode, a tape edit still running, too little free space on the tape (`TAPE IS FULL`), clips on tracks 5 to 8 without `8 tracks`, or another tape tool's journal waiting.
 
 ### What it says when it sets nothing
 
@@ -52,6 +67,8 @@ With a loop, the tempo is the one at which a whole number of bars fills the loop
 | TAPE IS BUSY | The tape was being written or edited for four seconds |
 | TAPE CHANGED | The tape was switched or edited while it listened |
 | NO SNAP YET | Shift + click, and this tape has no snap to go back from |
+| CAN'T MOVE / NO ROOM | `REWRITE TAPE`: no move of less than a bar keeps every clip inside the tape. The tempo is set; bar 1 is the metronome's |
+| TAPE IS FULL | `REWRITE TAPE`: not enough free space on the tape for the copy |
 | DISK MODE ON, NO TAPE, NO MEMORY, TAPE NOT READ | As they say |
 
 ## How it reads a tempo
@@ -96,15 +113,16 @@ The pack's own build gives the computer's answers: three takes recorded in the e
 
 ## What follows bar 1, and what does not
 
-| What | Follows the snap |
-| --- | --- |
-| The metronome's clicks and its accent | Yes: the two places |
-| The tempo, PLAY BPM, the tape's grid step, MIDI clock, sequencers, LFOs | The tempo: yes. Their phase is as stock |
-| TE's tape screen grid, the bar steps and snaps, lift and drop snap | The tempo, but they count bars from the tape's start, as stock. They can stand up to a bar off the clicks |
-| Other packs' bar lines (`lanes`, `markers`) | The same: from the tape's start. They would follow if they read `op1f_temposnap_origin` |
-| An x/8 meter of `meter`'s | **Bar 1 is not moved.** meter clicks its eighth notes from the tape's own position, so a moved bar 1 would misplace them. The tempo is set; the log says so |
+| What | After `REWRITE TAPE` | Without it (the metronome's shift, as version 1) |
+| --- | --- | --- |
+| The metronome's clicks and its accent | Yes | Yes: the two places |
+| TE's tape grid, the bar steps and snaps, lift and drop snap, MIDI song position | Yes | No: they count bars from the tape's start and can stand up to a bar off the clicks |
+| Other packs' bar lines (`lanes`, `markers`) | Yes | No, unless they read `op1f_temposnap_origin` |
+| Markers set before the move | **No:** they stay where they were, off by the move | - |
+| The tempo, PLAY BPM, MIDI clock, sequencers, LFOs | The tempo: yes. Their phase is as stock | The same |
+| An x/8 meter of `meter`'s | Yes | **Bar 1 is not moved.** meter clicks its eighth notes from the tape's own position. The tempo is set; the log says so |
 
-`op1f_temposnap_origin` is offered to any pack: the shift in frames. Bar 1 falls wherever the tape's position plus the shift is a whole number of bars.
+`op1f_temposnap_origin` is offered to any pack: the metronome's shift in frames, 0 for a tape that was moved. Bar 1 falls wherever the tape's position plus the shift is a whole number of bars.
 
 ## What is kept with the tape
 
@@ -114,22 +132,23 @@ That one call into the firmware runs in a start's path, so it counts its tries i
 
 ## Risks and the way out
 
-- **Two places of the firmware, both on the audio thread**, both in the metronome: each replaces one load of the tape's position with the same load plus a shift (`temposnap/snap_places.s`, six instructions, no loop, no call). With no snap the shift is 0 and both give exactly the firmware's value. A mistake there would misplace or silence the click, not the tape's sound.
-- They share no place with `meter`'s, nor with any other pack's profile the author could find. The loader holds each to a checksum for OS 1.7.3, and leaves the pack out on any other firmware.
+- **Three places of the firmware.** Two on the audio thread, both in the metronome: each replaces one load of the tape's position with the same load plus a shift (`temposnap/snap_places.s`, six instructions, no loop, no call). With no snap the shift is 0 and both give exactly the firmware's value. A mistake there would misplace or silence the click, not the tape's sound. The third is in TE's main loop (`0x8c0b2dc8`): an 8-byte load the loop makes on every pass, which ours makes after one step of a move in progress (nothing when no move runs).
+- **The move** writes the tape the way the author's `speedlock` and `fit` packs do: only into chunks no undo step holds, reserved first; the switch under TE's own tape lock, behind TE's own undo snapshot, through TE's own block-map setters; TE's flush saves the files.
+- They share no place with `meter`'s, nor with any other pack's profile the author could find. The main-loop place sits beside those of `speedlock`, `stretch` and `fit` (one instruction before `fit`'s call); they load together. The loader holds each to a checksum for OS 1.7.3, and leaves the pack out on any other firmware.
 - **The setters** are TE's own (`0x8fc9eb40`, `0x8fc9f114`, `0x8fc9f07c`, `0x8c0c5028`, `0x8c0b6900`), called on the firmware's key thread from the knob's click, as TE's tempo screen calls them for its own knobs. TE's setter refuses a tempo outside 40 to 220; the pack never offers one.
-- **Reading the tape**: TE's partition read, 16 KiB a call, four calls a frame, from the frame function, as other packs read the tape to draw it. Each call only while the disk's lock is free, TE's edit queue idle, the tape stopped and nothing waiting to be written. Nothing is ever written to the tape.
+- **Reading the tape**: TE's partition read, 16 KiB a call, four calls a frame, from the frame function, as other packs read the tape to draw it. Each call only while the disk's lock is free, TE's edit queue idle, the tape stopped and nothing waiting to be written. Listening writes nothing to the tape.
 - If the unit misbehaves, **hold help while switching on** (no pack loads), then take `temposnap.pack` off.
 
 ## Install
 
-You need open-field on the unit, on OS 1.7.3, with a base that keeps a pack's values with the tape (level 7). tempo snap was tried with base 50, on a unit and in the emulator, and with base 51 in the emulator.
+You need open-field on the unit, on OS 1.7.3, with a base that keeps a pack's values with the tape (level 7). Version 2 runs on the author's unit with base 58; version 1 was tried with bases 50 and 51.
 
 - **The install page** (once tempo snap is listed): open [the install page](https://lap0573.github.io/open-field/), tick **temposnap**, and apply.
 - **By hand:** download `temposnap.pack`, put the unit in disk mode, copy the file into the folder `packs`, leave disk mode and restart.
 
-To take it off, untick it on the install page, or delete `packs/temposnap.pack` in disk mode. The tempo stays what it was set to; the metronome's bar 1 goes back to the tape's start.
+To take it off, untick it on the install page, or delete `packs/temposnap.pack` in disk mode. The tempo stays what it was set to; the metronome's bar 1 goes back to the tape's start. A tape that was moved stays moved.
 
-tempo snap writes a line to the unit's log at each start, one for each listening (`temposnap: heard ...` or `nothing set: ...`) and one for each snap set or given back.
+tempo snap writes a line to the unit's log at each start, one for each listening (`temposnap: heard ...` or `nothing set: ...`), one for each snap set or given back, and a few for each move (`plan`, `moved`).
 
 If a pack ever acts up, hold the help key while you switch on: the unit starts without any packs, that one time.
 
@@ -155,22 +174,24 @@ If a pack ever acts up, hold the help key while you switch on: the unit starts w
 
 ## Known limits
 
-- TE's grid, the bar steps and the snaps do not follow bar 1: they count bars from the tape's start, as stock. They can stand up to a bar off the clicks.
-- An x/8 meter of `meter`'s keeps bar 1 at the tape's start.
-- Tracks 5 to 8 of `8 tracks` are not listened to.
+- **Markers set before a move do not follow it:** `markers` has no way for another pack to move them, so each stays where it was, off by the move. Set markers after the snap.
+- **A full tape takes about 2.3 minutes to move** (six minutes, all four tracks). The unit stays usable meanwhile, but any key cancels the move.
+- Without `REWRITE TAPE` (the question declined, or `CAN'T MOVE`), TE's grid, the bar steps and the snaps do not follow bar 1, as in version 1; and an x/8 meter of `meter`'s keeps bar 1 at the tape's start.
+- Tracks 5 to 8 of `8 tracks` are not listened to (they are moved).
 - It hears one tempo for the whole stretch. A take that speeds up or slows down gets its average.
-- TE's undo (tape + `<<`) does not undo a snap; shift + click does.
-- tempo snap changes two places of the firmware. Another pack that changes one of the same places cannot load beside it: the loader leaves one of them out. No listed pack is known to clash.
+- TE's undo takes back a move, not a snap's tempo; shift + click gives the tempo back.
+- Tapes snapped by version 1 keep their metronome shift; a new snap offers the move.
+- tempo snap changes three places of the firmware. Another pack that changes one of the same places cannot load beside it: the loader leaves one of them out. No listed pack is known to clash.
 
 ## Size
 
 | | |
 | --- | --- |
-| `temposnap.pack` | 33,065 bytes, version 1 |
-| SHA-256 | `3e3d4df772e68f158a651a07eab42a4f8a5bda06872b5620fa174f87dcec441c` |
-| Pack room on the unit | 32,464 bytes (body 25,320 + lists 7,144) |
-| Working memory | 186,368 bytes, asked of the base at the start |
-| Places of the firmware changed | 2 |
+| `temposnap.pack` | 65,833 bytes, version 2 |
+| SHA-256 | `2874e93d7225fef21ef764703ca9d92f03825dca7c5253209f4f36c240050e23` |
+| Pack room on the unit | 65,232 bytes (body 45,588 + lists 19,644) |
+| Working memory | 658,304 bytes, asked of the base at the start |
+| Places of the firmware changed | 3 |
 
 The pack carries no table of samples and no picture of the device: the popup is put together on the unit from its own `delete_popup.svg`, `tempo.svg` and `tapebrowser.svg` (2,109 bytes made from 505 bytes of instructions; `tools/temposnap_picture.py` makes them).
 

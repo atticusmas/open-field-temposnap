@@ -9,8 +9,8 @@
  *       exactly what the firmware's own instruction does)
  *   +4  where the firmware keeps the tape's position (so that a check can point it at a word of its own)
  *
- * The registers each may change were read in the code about each place: P0 is free at both (a call of the firmware's
- * stands before each, and none of its code reads P0 behind it); R2 is written right behind P1; R1 is free behind P2 (a call follows before anything reads it). The add changes the
+ * The registers each may change were read in the code about each place: P0 is free at both (a call of the firmware's stands before each, and none of its code reads P0 behind it);
+ * R2 is written right behind P1; R1 is free behind P2 (a call follows before anything reads it). The add changes the
  * arithmetic flags, which nothing behind either place reads before it sets them; CC is not touched. */
 .text
 .align 2
@@ -40,3 +40,26 @@ op1f_temposnap_pos2:
     R0 = R0 + R1;
     RTS;
 .size op1f_temposnap_pos2, .-op1f_temposnap_pos2
+
+/* P3 (version 2), in TE's main loop (main_task), on every pass: the loop's 8-byte load of a 64-bit stamp into R0 (low,
+ * [P3]) and R1 (high, [P3 + 4]) for the call that follows it (TE's milliseconds-since helper, or fit's place when fit is
+ * on the unit). Ours first makes one step of the move onto TE's grid (temposnap_service, a C function: it keeps R4-R7,
+ * P3-P5 and FP as every C function does), then that load. Everything the C function may change is kept here as well
+ * (R2, R3, P0-P2, ASTAT), so the loop sees what the firmware's own instruction leaves: R0 and R1 loaded, nothing else
+ * changed (RETS aside: the loop's own was kept by its LINK, and a call stands right behind the place). */
+.global op1f_temposnap_loop
+.type op1f_temposnap_loop, STT_FUNC
+op1f_temposnap_loop:
+    [--SP] = RETS;
+    [--SP] = ASTAT;
+    [--SP] = (R7:2, P5:0);
+    SP += -12;
+    CALL temposnap_service;
+    SP += 12;
+    (R7:2, P5:0) = [SP++];
+    ASTAT = [SP++];
+    R0 = [P3];
+    R1 = [P3 + 4];
+    RETS = [SP++];
+    RTS;
+.size op1f_temposnap_loop, .-op1f_temposnap_loop

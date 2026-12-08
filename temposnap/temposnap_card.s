@@ -22,7 +22,7 @@ op1f_card_temposnap_level:
 .global op1f_card_temposnap
 .type op1f_card_temposnap, STT_OBJECT
 op1f_card_temposnap:
-    .long 0x44524143, 64, 7, 1
+    .long 0x44524143, 64, 7, 2
     .ascii "temposnap"
     .fill 7, 1, 0
     .long temposnap_frame
@@ -57,7 +57,7 @@ op1f_card_temposnap_ask_0:
     .fill 7, 1, 0
     .long 0
     .long 0
-    .long 186368
+    .long 658304
     .long 512
 .size op1f_card_temposnap_ask_0, .-op1f_card_temposnap_ask_0
 .global op1f_card_temposnap_ask_1

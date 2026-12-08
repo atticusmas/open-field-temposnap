@@ -9,7 +9,7 @@
 .global op1f_art_temposnap
 .type op1f_art_temposnap, STT_OBJECT
 op1f_art_temposnap:
-    .long 0x31545241, 1, 505, 1
+    .long 0x31545241, 1, 505, 2
     .ascii "temposnap"
     .fill 7, 1, 0
 .global op1f_art_temposnap_path

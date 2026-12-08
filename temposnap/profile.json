@@ -5,8 +5,8 @@
  "firmware_version": "1.7.3+0",
  "cpu": "bf703",
  "about": [
-  "The two places where the pack `temposnap` (version 1) changes OS 1.7.3+0 of the OP-1 Field. No byte of the firmware is in this file.",
-  "Both are in the metronome's code on the audio thread, each one whole instruction of eight bytes: a load of the tape's position. Ours loads the same word and adds the pack's shift, so that the metronome counts its beats from the place the pack found (bar 1 at the loop's start, or at the first strong beat). With no snap the shift is 0 and both answer what the firmware's own instruction does. Sums from open-field's tools/place_sum.py on the author's own copy of OS 1.7.3+0 (stock_sha256 below)."
+  "The three places where the pack `temposnap` (version 2) changes OS 1.7.3+0 of the OP-1 Field. No byte of the firmware is in this file.",
+  "P1 and P2 are in the metronome's code on the audio thread, each one whole instruction of eight bytes: a load of the tape's position. Ours loads the same word and adds the pack's shift, so that the metronome counts its beats from the place the pack found (bar 1 at the loop's start, or at the first strong beat). With no snap, or a snap whose recording was moved onto TE's grid (version 2), the shift is 0 and both answer what the firmware's own instruction does. P3 is in TE's main loop (main_task): an 8-byte load of a 64-bit stamp into R0 and R1 that the loop makes on every pass; ours makes one step of the move onto TE's grid, then the same load. Sums from open-field's tools/place_sum.py on the author's own copy of OS 1.7.3+0 (stock_sha256 below)."
  ],
  "stock_sha256": "d134eb1ac7ad88e8370d988329cd5d7419f016005b1d269034f9cf7166fad0ec",
  "stock_bytes": 2079016,
@@ -26,6 +26,13 @@
    "sum": "0x496eee2c",
    "group": "temposnap",
    "name": "P2: in the metronome's function that sets its phase from the tape's position when the tape starts (the audio thread): the load of the tape's position (frames x 64) into R0. The function has made its frame; R1 and P0 are free (a call follows behind the place)."
+  },
+  {
+   "address": "0x8c0b2dc8",
+   "length": 8,
+   "sum": "0x901c3d67",
+   "group": "temposnap",
+   "name": "P3: in TE's main loop (0x8c0b2d10, main_task), reached on every pass (both ways round the byte check before it rejoin here), the 8-byte load of a 64-bit cycle stamp from [P3] and [P3 + 4] into R0 and R1 for the call right behind it (0x8c0b2dd0, TE's milliseconds-since helper: fit's place). Nothing jumps into its 8 bytes (jumps land on its first byte)."
   }
  ],
  "image": [],
@@ -46,6 +53,12 @@
      "form": "call",
      "target": "op1f_temposnap_pos2",
      "does": "R0 = the tape's position plus the pack's shift (frames x 64). Changes R1 and P0. With no snap the shift is 0: the firmware's own value."
+    },
+    {
+     "address": "0x8c0b2dc8",
+     "form": "call",
+     "target": "op1f_temposnap_loop",
+     "does": "One step of the move onto TE's grid (the plan, a few chunks of the copy, the switch, a follow of TE's undo, a start's recovery) on the thread where TE runs its edits and its tape service, then R0 = [P3] and R1 = [P3 + 4] as the firmware's own instruction loads them; every other register as it was."
     }
    ]
   }

@@ -1,7 +1,7 @@
 {
-  "about": "tempo snap: sets the tape's tempo from what is recorded on it. On TE's tempo screen, with the tape stopped, a click of the blue knob listens to the loop (or, with no loop, to the take under the tape head on the selected track), finds its tempo and shows it in a popup in TE's look (snap to 97.4 bpm?); the blue knob steps to half, double or another number of bars, a second click sets it. With a loop the tempo is the one at which a whole number of bars fills the loop exactly. It sets the tempo and, from FREE, BEAT MATCH, through TE's own functions; the tape's speed and its sound are never touched. Bar 1 of the metronome moves to the loop's start, or to the first strong beat heard (two places of the firmware, profile.json). Shift and a click of the blue knob there gives back the tempo from before. The exact tempo, bar 1 and the tempo from before are kept with the tape (level 7). Needs the base.",
+  "about": "tempo snap: sets the tape's tempo from what is recorded on it. On TE's tempo screen, with the tape stopped, a click of the blue knob listens to the loop (or, with no loop, to the take under the tape head on the selected track), finds its tempo and shows it in a popup in TE's look (snap to 97.4 bpm?); the blue knob steps to half, double or another number of bars, a second click sets it. With a loop the tempo is the one at which a whole number of bars fills the loop exactly. It sets the tempo and, from FREE, BEAT MATCH, through TE's own functions; the tape's speed and its sound are never touched. Bar 1 of the metronome moves to the loop's start, or to the first strong beat heard (two places of the firmware, profile.json). Shift and a click of the blue knob there gives back the tempo from before. The exact tempo, bar 1 and the tempo from before are kept with the tape (level 7). Needs the base. Version 2: after a snap it asks REWRITE TAPE? and moves the whole recording (every track, the clips, the loop) by less than a bar so that bar 1 lands on TE's own grid; TE's undo takes the move back.",
   "name": "temposnap",
-  "version": 1,
+  "version": 2,
   "interface": 1,
   "build": "temposnap",
   "sources": [
@@ -12,6 +12,11 @@
     "temposnap/temposnap_pictures.s"
   ],
   "works_with": [
+    {
+      "name": "8 tracks",
+      "interface": 2,
+      "needed": false
+    },
     {
       "name": "meter",
       "interface": 1,
@@ -45,7 +50,7 @@
       {
         "kind": "memory",
         "name": "temposnap",
-        "bytes": 186368,
+        "bytes": 658304,
         "align": 512
       },
       {

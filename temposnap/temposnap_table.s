@@ -12,6 +12,7 @@
 op1f_boot_table:
     .long 0x00000012, 0x8f00ef6a, op1f_temposnap_pos1, 0x5075df6d, 0    /* R1 = the tape's position plus the pack's shift (frames x 64). Changes R2 and P0. With no snap the shift is 0: the firmware's own value. */
     .long 0x00000012, 0x8f00f070, op1f_temposnap_pos2, 0x496eee2c, 0    /* R0 = the tape's position plus the pack's shift (frames x 64). Changes R1 and P0. With no snap the shift is 0: the firmware's own value. */
+    .long 0x00000012, 0x8c0b2dc8, op1f_temposnap_loop, 0x901c3d67, 0    /* One step of the move onto TE's grid (the plan, a few chunks of the copy, the switch, a follow of TE's undo, a start's recovery) on the thread where TE runs its edits and its tape service, then R0 = [P3] and R1 = [P3 + 4] as the firmware's own instruction loads them; every other register as it was. */
 .size op1f_boot_table, .-op1f_boot_table
 .global op1f_boot_table_end
 .type op1f_boot_table_end, STT_OBJECT

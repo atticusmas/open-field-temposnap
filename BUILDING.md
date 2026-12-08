@@ -1,10 +1,10 @@
 # Building tempo snap
 
-tempo snap is built the way any pack by anyone is built: with open-field's own tools, linker scripts and the base's card header, and nothing else of open-field. `open-field.json` names the commit of open-field they are taken from. tempo snap's own profile of OS 1.7.3 (its two places, each with its checksum) is `temposnap/profile.json`. The build needs no firmware file and reads none.
+tempo snap is built the way any pack by anyone is built: with open-field's own tools, linker scripts and the base's card header, and nothing else of open-field. `open-field.json` names the commit of open-field they are taken from. tempo snap's own profile of OS 1.7.3 (its three places, each with its checksum) is `temposnap/profile.json`. The build needs no firmware file and reads none.
 
 ## What you need
 
-- A checkout of [open-field](https://github.com/LaP0573/open-field) that has the commit `open-field.json` names (`0a202aac2d72c55020e55896beda54d669dd63bd`, on open-field's `main`). It does not have to stand at that commit: the build takes the files out of the checkout's history with `git archive`.
+- A checkout of [open-field](https://github.com/LaP0573/open-field) that has the commit `open-field.json` names (`78f9bd2dc6553b1faaefed79a88e6c3d2bca93cc`, on open-field's `main`). It does not have to stand at that commit: the build takes the files out of the checkout's history with `git archive`.
 - The toolchain in that checkout's folder `open-xy/`. open-field's [docs/build.md](https://github.com/LaP0573/open-field/blob/main/docs/build.md) says how to get it. Or name another folder with `--open-xy`.
 - Python 3.10 or later. The build uses the standard library only.
 
@@ -19,8 +19,8 @@ python -I build.py --open-field ../open-field
 It builds into `out/` (the folder must be new or empty; name another with `--out`), and prints:
 
 ```
-the same  temposnap.pack        33065 bytes  3e3d4df772e68f158a651a07eab42a4f8a5bda06872b5620fa174f87dcec441c
-room: 32464 bytes of pack room (body 25320 + lists 7144)
+the same  temposnap.pack        65833 bytes  2874e93d7225fef21ef764703ca9d92f03825dca7c5253209f4f36c240050e23
+room: 65232 bytes of pack room (body 45588 + lists 19644)
 ```
 
 `the same` means the file came out byte for byte as `built.json` keeps it, and as `temposnap.pack` at the top of this repository is. It answers 0 then, 1 when the file differs, and 2 when it could not build. The full log of each step is `out/build.log`.
@@ -38,10 +38,12 @@ What it does:
 
 | File | What |
 | --- | --- |
-| `temposnap/temposnap.cpp` | The pack: the popup, the knob, the tape's reading, TE's setters, the value kept with the tape, the metronome's shift |
+| `temposnap/temposnap.cpp` | The pack: the popup, the knob, the tape's reading, TE's setters, the value kept with the tape, the metronome's shift, the move and its journal |
 | `temposnap/snap_core.h` | The detector, with no address of the firmware in it |
-| `temposnap/snap_places.s` | The two routines at the places of the firmware |
-| `temposnap/profile.json` | The two places, each with its checksum for OS 1.7.3+0 and what ours does there |
+| `temposnap/move_core.h` | The move onto TE's grid (version 2): the arithmetic of the bar, the offset and the way, with no address of the firmware in it |
+| `temposnap/speedlock_core.h` | The tape-writing arithmetic shared with the author's speedlock pack |
+| `temposnap/snap_places.s` | The three routines at the places of the firmware |
+| `temposnap/profile.json` | The three places, each with its checksum for OS 1.7.3+0 and what ours does there |
 | `temposnap/recipe.json` | The recipe: its card (level 7), its folder, its working memory, its kept value, its picture |
 | `temposnap/temposnap-page.svg.make` | The popup's picture instructions |
 | `temposnap/temposnap_table.s`, `temposnap_pictures.s`, `temposnap_card.s` | Made by open-field's tools from the profile and the recipe. Never edit them by hand |
@@ -66,7 +68,7 @@ Never put the unit's pictures, or the picture made from them, into this reposito
 
    ```bash
    mkdir -p /tmp/temposnap-made && cd /tmp/temposnap-made
-   git -C <your open-field> archive 0a202aac2d72c55020e55896beda54d669dd63bd tools | tar -x
+   git -C <your open-field> archive 78f9bd2dc6553b1faaefed79a88e6c3d2bca93cc tools | tar -x
    cp -R <this repository>/temposnap temposnap
    python -I tools/table_build.py --profile temposnap/profile.json --all
    python -I tools/pack_build.py pictures --recipe temposnap/recipe.json --out temposnap/temposnap_pictures.s
