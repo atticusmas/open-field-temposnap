@@ -4,7 +4,21 @@ Everything below ran in an emulator of the OP-1 Field, [op1emu](https://github.c
 
 A test in an emulator is not a test on a unit. What ran on a unit is in the README, under "What was tested".
 
-## The release soak (2026-12-01, this repository's `temposnap.pack`, SHA-256 `3e3d4df7…`)
+## Version 2: the release soak (2026-12-07, `temposnap.pack` SHA-256 `2874e93d…`)
+
+**The set:** the author's unit's 43 packs (`8 tracks`, `meter`, `lanes`, `markers`, `speedlock`, `stretch`, `fit` among them), base 58 as the unit runs it, at the unit's timing (`--timing unit`), a drum loop on the line input. Tape 8 starts with a 40-second take of a drum at 112.3 BPM whose first hit is on no bar line. The metronome is off for the sound checks: TE's own click over a low drum trips the emulator's block-edge check with no pack in the path. The clicks were checked separately, with the metronome on, in the move's own test.
+
+**The soak:** three segments (640, 630 and 625 s of the unit's time), each starting from the disk the last one left. The first starts with the new path: snap, `REWRITE TAPE?`, a click, the move, TE's undo, TE's redo; then the line input on and a take. Seeds 41, 42, 43. A control ran the same three scripts on the same disk without tempo snap.
+
+| Segment | Result | Control (no tempo snap) | tempo snap |
+| --- | --- | --- | --- |
+| 1 | RUN-OK, AUDIO-OK; 1,087 of 1,087 events | RUN-OK, AUDIO-OK | 3 heard, 2 set, 2 given back; moved 38,322 frames (110 chunks in 4.2 s), undo, redo; one move cancelled by a key after 31 of 142 chunks |
+| 2 | sound flagged from 429 s (block-locked pattern, hard jumps, block-edge steps); 1,145 of 1,145 events | the same flags from 429 s, stronger | at the start: `the tape holds a snap`; 6 heard, 3 set, 1 given back; a move cancelled after 67 of 121 chunks, one declined (another key) |
+| 3 | sound flagged: drum notes silent, one block-edge window; 1,167 of 1,167 events | the same notes silent, two block-edge windows | the snap found at the start; 1 given back |
+
+No assert, no fault, no warning or error line from tempo snap, no pack left out, nothing refused by the base. The frame call took 32 to 194 µs on average and 22 ms at most (while it listens). The OS heap's free top: 7,743 → 6,983, 7,724 → 7,474, 7,705 → 7,472 KiB. Every flagged sound moment comes up in the control too, at the same time: drum takes from the line input locking to the audio block grid, and the emulator's silent drum kit.
+
+## Version 1: the release soak (2026-12-01, this repository's `temposnap.pack` of version 1, SHA-256 `3e3d4df7…`)
 
 **The set:** the author's unit as it stood that night, 34 packs (`meter`, `8 tracks` 14, `lanes`, `markers`, `speedlock`, `loopend` among them), base 50 as the unit runs it. Every start ran all 34 and left none out. The emulator ran at the unit's timing (`--timing unit`), with a breakbeat at 104 BPM on the line input.
 

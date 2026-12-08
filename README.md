@@ -154,7 +154,19 @@ If a pack ever acts up, hold the help key while you switch on: the unit starts w
 
 ## What was tested
 
-- **On a unit:** the author's own OP-1 Field, with base 50 and about 30 other packs, since 2026-12-01. It loaded with every pack, with no fault in the log; the popup, the listening and a refusal (`NO BEAT FOUND` on a take with no steady pulse) were seen there, and the author used it. That is everyday use, not a measured test: the measured tests ran in the emulator.
+### Version 2
+
+- **On a unit:** the author's own OP-1 Field, with base 58 and 46 other packs, since 2026-12-07. It loaded with every pack and no fault in the log, and the author used it ("seems to be working"). That is everyday use, not a measured test.
+- **In the emulator**, with this `temposnap.pack` (the same bytes as the unit's):
+  - **The move:** a drum at 112.3 BPM whose first hit was on no bar line. Snap, `REWRITE TAPE?`, a click: the take's bar hit landed 1.4 ms from TE's own bar line, a marker set afterwards 1.8 ms from a hit, and 32 of 32 metronome clicks on the hits. Version 1 fails the same check.
+  - **TE's undo and redo** take the move back and give it again, with bar 1 following.
+  - **Power cuts:** nine cuts at chosen points of a move, then a start. Each tape was either as before the move or fully moved, never half.
+  - **A full six-minute, four-track tape** moved in about 140 s at the unit's timing.
+  - **A release soak** at the unit's timing with the author's 43-pack set: three segments of about 10 minutes, each starting from the disk the previous one left (a restart, with the snap kept with the tape). Every gesture of the README, `REWRITE TAPE` with a click, another key, or a key while it copies, and TE's undo and redo, mixed with takes, loops, playing, winding, lift and drop, other modes and `meter`'s meters. 9 tempos heard, 5 set, 4 given back; one move, its undo and redo; three moves cancelled mid-copy by a key, each giving back its chunks. No assert, no fault, no warning from the pack, nothing left out; the OS heap's free top flat within each segment. The emulator's sound checks flagged the same moments in a control run of the same input without tempo snap (line-input drum takes, and drum notes the emulator plays silent), so they come from the set and the emulator, not this pack. [QA.md](QA.md) has the numbers.
+
+### Version 1
+
+- **On a unit:** the author's own OP-1 Field, with base 50 and about 30 other packs, from 2026-12-01. It loaded with every pack, with no fault in the log; the popup, the listening and a refusal (`NO BEAT FOUND` on a take with no steady pulse) were seen there, and the author used it. That is everyday use, not a measured test: the measured tests ran in the emulator.
 - **In an emulator** of the unit (the author's [op1emu](https://github.com/atticusmas/op1emu), running the unit's own firmware), with `temposnap.pack` itself and the author's packs:
   - **A breakbeat at 97.4 BPM**, no loop: `SNAP TO 97.4? STEADY`; the knob's readings 48.7, 64.9, 97.4, 146.1, 194.8; set; SONG BPM 97.4, BEAT MATCH.
   - **A low drum at 112.3 BPM**: set to 112.3; the tape played with the metronome: **24 of 24 clicks within 5 ms of a drum hit** in the unit's output.
